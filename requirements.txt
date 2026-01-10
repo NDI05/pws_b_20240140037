@@ -1,0 +1,49 @@
+# FastAPI Framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.12.5
+pydantic_core==2.41.5
+pydantic-settings==2.5.2
+email-validator==2.3.0
+
+# Database
+sqlalchemy==2.0.35
+alembic==1.13.3
+psycopg2-binary>=2.9.10
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.12
+bcrypt==4.1.2
+
+# Transformers & Deep Learning (Enterprise NLP)
+transformers==4.36.2
+torch>=2.9.0
+sentencepiece>=0.2.0
+accelerate==0.25.0
+
+# Advanced NLP
+langdetect==1.0.9
+
+# Traditional NLP (Fallback)
+vaderSentiment==3.3.2
+deep-translator==1.11.4
+textblob==0.18.0.post0
+nltk==3.9.1
+
+# Social Media Integration
+Mastodon.py==1.8.1
+atproto==0.0.65
+
+# Security & Rate Limiting
+slowapi==0.1.9
+python-dotenv==1.0.1
+
+# Data Processing & Export
+pandas>=2.2.0
+numpy>=2.0.0
+scikit-learn>=1.5.0
+
+# Performance Optimization
+# onnxruntime>=1.19.0  # Commented out - no Python 3.14 support yet
