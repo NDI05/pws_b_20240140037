@@ -1,0 +1,139 @@
+@startuml Class Diagram - SentimentAI Platform
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+
+package "Models" {
+    class User {
+        +id: UUID
+        +email: String
+        +password_hash: String
+        +full_name: String
+        +company: String
+        +role: Enum[USER, OWNER]
+        +is_active: Boolean
+        +is_verified: Boolean
+        +created_at: DateTime
+        +updated_at: DateTime
+    }
+    
+    class APIKey {
+        +id: UUID
+        +user_id: UUID
+        +name: String
+        +key: String
+        +key_prefix: String
+        +usage_count: Integer
+        +usage_limit: Integer
+        +is_active: Boolean
+        +last_used: DateTime
+        +created_at: DateTime
+    }
+    
+    class UsageLog {
+        +id: UUID
+        +user_id: UUID
+        +api_key_id: UUID
+        +endpoint: String
+        +method: String
+        +keyword: String
+        +status_code: Integer
+        +response_time: Float
+        +data_points: Integer
+        +ip_address: String
+        +user_agent: String
+        +created_at: DateTime
+    }
+    
+    class CacheResult {
+        +id: UUID
+        +keyword: String
+        +data: JSON
+        +created_at: DateTime
+        +expires_at: DateTime
+    }
+}
+
+package "Services" {
+    class AnalysisService {
+        +process_market_sentiment(keyword, db, api_key)
+        -fetch_from_mastodon(keyword)
+        -fetch_from_producthunt(keyword)
+        -fetch_from_bluesky(keyword)
+        -analyze_posts(posts)
+    }
+    
+    class TransformerSentimentAnalyzer {
+        -classifier: Pipeline
+        -label_mapping: Dict
+        +analyze(text): Dict
+        -_empty_result(): Dict
+        +get_name(): String
+    }
+    
+    class TransformerEmotionAnalyzer {
+        -classifier: Pipeline
+        +analyze(text): Dict
+        -_empty_result(): Dict
+        +get_name(): String
+    }
+    
+    class MastodonService {
+        +search_posts(keyword): List
+    }
+    
+    class ProductHuntService {
+        +search_posts(keyword): List
+    }
+    
+    class BlueSkyService {
+        +search_posts(keyword): List
+    }
+}
+
+package "API Endpoints" {
+    class SentimentEndpoint {
+        +POST /sentiment/analyze
+        +GET /analyze
+    }
+    
+    class AuthEndpoint {
+        +POST /auth/register
+        +POST /auth/login
+        +GET /auth/me
+    }
+}
+
+package "Schemas" {
+    class TextAnalysisRequest {
+        +text: String
+        +source: String
+    }
+    
+    class TextAnalysisResponse {
+        +text: String
+        +sentiment: String
+        +confidence: Float
+        +emotions: Dict
+        +dominant_emotion: String
+        +source: String
+    }
+}
+
+User "1" --> "*" APIKey : owns
+User "1" --> "*" UsageLog : generates
+APIKey "1" --> "*" UsageLog : tracks
+
+SentimentEndpoint --> TransformerSentimentAnalyzer : uses
+SentimentEndpoint --> TransformerEmotionAnalyzer : uses
+SentimentEndpoint --> AnalysisService : uses
+
+AnalysisService --> MastodonService : fetches
+AnalysisService --> ProductHuntService : fetches
+AnalysisService --> BlueSkyService : fetches
+AnalysisService --> CacheResult : caches
+
+SentimentEndpoint ..> TextAnalysisRequest : receives
+SentimentEndpoint ..> TextAnalysisResponse : returns
+
+@enduml

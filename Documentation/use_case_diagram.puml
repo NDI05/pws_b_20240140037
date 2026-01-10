@@ -1,0 +1,93 @@
+@startuml Use Case Diagram - SentimentAI Platform
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "User" as user
+actor "Admin/Owner" as admin
+
+rectangle "SentimentAI Platform" {
+    package "Authentication" {
+        usecase "Register Account" as UC1
+        usecase "Login" as UC2
+        usecase "Logout" as UC3
+    }
+    
+    package "API Key Management" {
+        usecase "Create API Key" as UC4
+        usecase "View API Keys" as UC5
+        usecase "Delete API Key" as UC6
+        usecase "Copy API Key" as UC7
+    }
+    
+    package "Sentiment Analysis API" {
+        usecase "Analyze Text (POST)" as UC8
+        usecase "Market Analysis (GET)" as UC9
+    }
+    
+    package "Dashboard" {
+        usecase "View Dashboard" as UC10
+        usecase "View Usage Statistics" as UC11
+        usecase "View Analytics" as UC12
+    }
+    
+    package "Settings" {
+        usecase "Update Profile" as UC13
+        usecase "Change Password" as UC14
+        usecase "View API Config" as UC15
+    }
+    
+    package "Public Pages" {
+        usecase "View Landing Page" as UC16
+        usecase "View Documentation" as UC17
+        usecase "View Pricing" as UC18
+    }
+}
+
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+user --> UC5
+user --> UC6
+user --> UC7
+user --> UC8
+user --> UC9
+user --> UC10
+user --> UC11
+user --> UC12
+user --> UC13
+user --> UC14
+user --> UC15
+user --> UC16
+user --> UC17
+user --> UC18
+
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4 : Unlimited Keys
+admin --> UC5
+admin --> UC6
+admin --> UC7
+admin --> UC8 : Unlimited Requests
+admin --> UC9 : Unlimited Requests
+admin --> UC10
+admin --> UC11
+admin --> UC12
+admin --> UC13
+admin --> UC14
+admin --> UC15
+
+note right of UC4
+  User: Max 3 keys
+  Admin: Unlimited
+end note
+
+note right of UC8
+  User: 1000 req/key
+  Admin: Unlimited
+end note
+
+@enduml

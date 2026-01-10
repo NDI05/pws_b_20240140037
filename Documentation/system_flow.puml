@@ -1,0 +1,65 @@
+@startuml System Flow - SentimentAI Platform
+
+skinparam sequenceArrowThickness 2
+skinparam sequenceParticipant underline
+
+title SentimentAI - System Flow Diagram
+
+actor User
+participant "Next.js\nFrontend" as FE
+participant "FastAPI\nBackend" as BE
+participant "Transformer\nModels" as ML
+database "SQLite\nDatabase" as DB
+participant "External APIs\n(Mastodon, etc)" as EXT
+
+== Authentication Flow ==
+User -> FE: Register/Login
+FE -> BE: POST /api/auth/register or /login
+BE -> DB: Create/Validate User
+DB --> BE: User Data
+BE --> FE: JWT Token + User Info
+FE --> User: Redirect to Dashboard
+
+== API Key Creation ==
+User -> FE: Create API Key
+FE -> BE: POST /api/users/api-keys
+BE -> DB: Create APIKey Record
+DB --> BE: API Key Data
+BE --> FE: Full API Key (shown once)
+FE --> User: Display & Copy Key
+
+== Direct Text Analysis (POST) ==
+User -> BE: POST /api/v1/sentiment/analyze\n{text, source}
+BE -> BE: Validate API Key
+BE -> ML: Analyze Sentiment (RoBERTa)
+ML --> BE: Sentiment Result
+BE -> ML: Analyze Emotions (DistilRoBERTa)
+ML --> BE: Emotion Scores
+BE -> DB: Log Usage
+BE --> User: {sentiment, confidence, emotions}
+
+== Market Analysis (GET) ==
+User -> BE: GET /api/v1/analyze?keyword=xxx
+BE -> BE: Validate API Key
+BE -> DB: Check Cache
+alt Cache Hit
+    DB --> BE: Cached Results
+else Cache Miss
+    BE -> EXT: Fetch Posts (Mastodon/PH/Bluesky)
+    EXT --> BE: Raw Posts
+    BE -> ML: Batch Sentiment Analysis
+    ML --> BE: Analyzed Results
+    BE -> DB: Store in Cache
+end
+BE -> DB: Log Usage
+BE --> User: {sentiment_summary, posts, emotions}
+
+== Dashboard & Analytics ==
+User -> FE: View Dashboard
+FE -> BE: GET /api/dashboard or /analytics
+BE -> DB: Query Usage Logs
+DB --> BE: Statistics Data
+BE --> FE: Dashboard Data
+FE --> User: Display Charts & Stats
+
+@enduml
